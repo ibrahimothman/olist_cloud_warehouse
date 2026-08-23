@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-BASELINE_LOADED_AT = "2018-10-18 00:00:00+00"
+BASELINE_LOADED_AT = "2018-10-17 23:59:59+00"
 
 SEED_FILES = (
     PROJECT_ROOT / "sql" / "002_create_ops_schema.sql",
@@ -13,6 +13,11 @@ SEED_FILES = (
     PROJECT_ROOT / "sql" / "004_create_ops_customers.sql",
     PROJECT_ROOT / "sql" / "005_create_ops_orders.sql",
     PROJECT_ROOT / "sql" / "006_create_ops_order_items.sql",
+    PROJECT_ROOT / "sql" / "008_create_simulator_control.sql",
+    PROJECT_ROOT / "sql" / "010_create_anomaly_events.sql",
+    PROJECT_ROOT / "sql" / "011_create_reserved_repeats.sql",
+    PROJECT_ROOT / "sql" / "012_create_address_sequences.sql",
+    PROJECT_ROOT / "sql" / "013_create_product_sequences.sql",
 )
 
 EXPECTED_COUNTS = {
