@@ -50,7 +50,13 @@ The CLI prints `committed_date`, the inclusive `extract_cutoff`, and
 `simulator_control` from the warehouse.
 
 `--until-done` regenerates the rest of the calendar. It is not part of the
-warehouse loop. Freeze generation already used it.
+warehouse loop. Freeze generation used it. Warehouse work uses `--days 1`.
+Those two paths match `source_fingerprint` on `docs/freeze-record.md`.
+Prove it again after generator changes:
+
+```text
+python scripts/freeze_simulator.py --verify-replay
+```
 
 ## Extract cutoff
 

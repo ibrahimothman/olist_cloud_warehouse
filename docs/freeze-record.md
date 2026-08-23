@@ -24,7 +24,11 @@ Related documents:
 | database state | Day 0 baseline |
 
 Two clean `--until-done` runs from the same baseline matched.
-The database was then reset to Day 0. Warehouse work starts
-there and advances one day at a time. See `docs/replay-runbook.md`.
+Ninety separate `--days 1` processes then matched the same
+`answer_key_sha256` and `source_fingerprint`. The database was
+reset to Day 0. Warehouse work starts there and advances one
+day at a time. See `docs/replay-runbook.md`.
+
+Prove it again with `python scripts/freeze_simulator.py --verify-replay`.
 
 Do not open `validation/answer_key/` until evaluation.
