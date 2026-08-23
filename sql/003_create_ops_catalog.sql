@@ -89,6 +89,6 @@ FROM raw_olist.sellers;
 SELECT count(*) FROM ops_olist.products;  -- 32951
 SELECT count(*) FROM ops_olist.sellers;   -- 3095
 SELECT count(*) FROM ops_olist.products WHERE is_deleted OR deleted_at IS NOT NULL;
-SELECT count(*) FROM ops_olist.products WHERE created_at <> timestamptz '2018-10-18 00:00:00+00';
+SELECT count(*) FROM ops_olist.products WHERE created_at <> timestamptz '2018-10-17 23:59:59+00';
 SELECT count(*) FROM ops_olist.products WHERE product_category_name IS NULL;  -- 610
 SELECT count(*) FROM ops_olist.products WHERE product_weight_g = 0;          -- 4

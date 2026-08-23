@@ -1,6 +1,6 @@
 -- Reconcile ops_olist baseline against raw_olist.
 -- Violation queries should return 0. Known-imperfection queries should not.
---   -v baseline_loaded_at="'2018-10-18 00:00:00+00'"
+--   -v baseline_loaded_at="'2018-10-17 23:59:59+00'"
 
 -- Expected counts
 SELECT
