@@ -285,8 +285,15 @@ historical basket acts as a template for:
 The simulator replaces the order identifier and rebases applicable business
 timestamps. `order_item_id` remains sequential from 1 with no gaps.
 
-The normal template pool must exclude records that cannot support a coherent
-new order, including the four item rows with shipping limits in 2020.
+The template pool is the Day 0 historical set: orders whose technical
+`created_at` is the baseline load time and whose purchase timestamp is
+before the first simulated date. Later inserts with earlier purchase
+times are not templates. Reloading the pool on a later day must return
+the same set.
+
+The normal template pool must also exclude records that cannot support a
+coherent new order, including the four item rows with shipping limits in
+2020.
 
 Template sampling preserves the observed marketplace shape without separately
 modeling category demand, seller popularity, quantities, prices, freight, or

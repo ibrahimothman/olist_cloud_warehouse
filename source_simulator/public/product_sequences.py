@@ -13,7 +13,12 @@ from source_simulator.public.baskets import (
     BasketTemplate,
     templates_containing,
 )
-from source_simulator.public.clock import START_DATE, simulated_dates, technical_datetime
+from source_simulator.public.clock import (
+    BASELINE_LOADED_AT,
+    START_DATE,
+    simulated_dates,
+    technical_datetime,
+)
 from source_simulator.public.planning import after_fact_date, plan_sequence_dates
 from source_simulator.public.rng import STREAM_PRODUCT_SEQUENCE, schedule_rng
 
@@ -359,6 +364,7 @@ def _load_candidate_products(conn: Connection) -> list[dict]:
                 WHERE p.is_deleted = false
                   AND p.product_category_name IS NOT NULL
                   AND btrim(p.product_category_name) <> ''
+                  AND o.created_at = %s
                   AND o.order_purchase_timestamp < %s
                   AND NOT EXISTS (
                       SELECT 1
@@ -377,7 +383,7 @@ def _load_candidate_products(conn: Connection) -> list[dict]:
             GROUP BY t.product_id, t.product_category_name
             ORDER BY t.product_id
             """,
-            (START_DATE, INVALID_SHIPPING_LIMIT_ON_OR_AFTER),
+            (BASELINE_LOADED_AT, START_DATE, INVALID_SHIPPING_LIMIT_ON_OR_AFTER),
         )
         return list(cur.fetchall())
 

@@ -77,9 +77,6 @@ def apply_normal_day(
 def simulate_day(
     conn: Connection,
     run_id: str,
-    *,
-    templates: tuple[BasketTemplate, ...] = (),
-    customers: tuple[ActiveCustomer, ...] = (),
 ) -> date | None:
     """
     Process the next simulated date in one transaction.
@@ -97,13 +94,14 @@ def simulate_day(
         if sim_date is None:
             return None
 
+        templates = load_basket_templates(conn)
         apply_normal_day(
             conn,
             run_id,
             sim_date,
             seed_ref=run["seed_ref"],
             templates=templates,
-            customers=customers,
+            customers=(),
         )
         validate_normal_writes(
             conn,
@@ -136,18 +134,11 @@ def simulate_until_done(
 ) -> int:
     if max_days is not None and max_days < 1:
         raise ValueError("max_days must be a positive integer")
-    templates = load_basket_templates(conn)
     days_committed = 0
     while True:
         if max_days is not None and days_committed >= max_days:
             return days_committed
-        customers = load_active_customers(conn)
-        committed = simulate_day(
-            conn,
-            run_id,
-            templates=templates,
-            customers=customers,
-        )
+        committed = simulate_day(conn, run_id)
         if committed is None:
             return days_committed
         days_committed += 1

@@ -4,11 +4,14 @@ import unittest
 from datetime import datetime
 from decimal import Decimal
 
+import inspect
+
 from source_simulator.public.baskets import (
     INVALID_SHIPPING_LIMIT_ON_OR_AFTER,
     BasketItem,
     BasketTemplate,
     has_invalid_shipping_limit,
+    load_basket_templates,
     templates_containing,
 )
 
@@ -63,6 +66,11 @@ class BasketTemplateTests(unittest.TestCase):
         )
         found = templates_containing((matching, other), "p")
         self.assertEqual(found, (matching,))
+
+    def test_template_query_is_locked_to_day0(self) -> None:
+        source = inspect.getsource(load_basket_templates)
+        self.assertIn("created_at", source)
+        self.assertIn("BASELINE_LOADED_AT", source)
 
 
 if __name__ == "__main__":

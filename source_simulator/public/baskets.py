@@ -9,7 +9,7 @@ from decimal import Decimal
 from psycopg import Connection
 from psycopg.rows import dict_row
 
-from source_simulator.public.clock import START_DATE
+from source_simulator.public.clock import BASELINE_LOADED_AT, START_DATE
 
 INVALID_SHIPPING_LIMIT_ON_OR_AFTER = datetime(2020, 1, 1)
 
@@ -51,7 +51,7 @@ def has_invalid_shipping_limit(items: tuple[BasketItem, ...]) -> bool:
 
 
 def load_basket_templates(conn: Connection) -> tuple[BasketTemplate, ...]:
-    """Orders that have items and no 2020 shipping-limit timestamps."""
+    """Day 0 historical baskets. Later inserts are never templates."""
     with conn.cursor(row_factory=dict_row) as cur:
         cur.execute(
             """
@@ -68,7 +68,8 @@ def load_basket_templates(conn: Connection) -> tuple[BasketTemplate, ...]:
             FROM ops_olist.orders o
             JOIN ops_olist.order_items i
               ON i.order_id = o.order_id
-            WHERE o.order_purchase_timestamp < %s
+            WHERE o.created_at = %s
+              AND o.order_purchase_timestamp < %s
             AND NOT EXISTS (
                 SELECT 1
                 FROM ops_olist.order_items invalid
@@ -77,7 +78,11 @@ def load_basket_templates(conn: Connection) -> tuple[BasketTemplate, ...]:
             )
             ORDER BY o.order_id, i.order_item_id
             """,
-            (START_DATE, INVALID_SHIPPING_LIMIT_ON_OR_AFTER,),
+            (
+                BASELINE_LOADED_AT,
+                START_DATE,
+                INVALID_SHIPPING_LIMIT_ON_OR_AFTER,
+            ),
         )
         rows = cur.fetchall()
 

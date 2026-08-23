@@ -44,16 +44,10 @@ class DayLoopTests(unittest.TestCase):
     def test_simulate_until_done_stops_after_max_days(self) -> None:
         remaining = [START_DATE, START_DATE.replace(day=19), START_DATE.replace(day=20)]
 
-        def fake_simulate_day(conn, run_id, *, templates=(), customers=()):
+        def fake_simulate_day(conn, run_id):
             return remaining.pop(0) if remaining else None
 
         with patch(
-            "source_simulator.public.day.load_basket_templates",
-            return_value=(),
-        ), patch(
-            "source_simulator.public.day.load_active_customers",
-            return_value=(),
-        ), patch(
             "source_simulator.public.day.simulate_day",
             side_effect=fake_simulate_day,
         ) as simulate:
