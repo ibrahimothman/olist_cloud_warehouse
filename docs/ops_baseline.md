@@ -1,7 +1,9 @@
 # Olist Operational Baseline
 
-Status: Phase 2 complete  
-Baseline date: 2026-08-21
+Status: Frozen Day 0 mapping  
+Baseline date: 2026-08-21  
+Updated: 2026-08-23  
+Generator: `1.0.0`
 
 ## Purpose
 
@@ -12,6 +14,17 @@ source records.
 
 `raw_olist` remains evidence and is never mutated by this load.
 
+This baseline is Day 0 of warehouse replay. After freeze, the database is
+already in this state. Re-running the seed script destroys any simulated
+days. See `docs/replay-runbook.md` and `docs/freeze-record.md`.
+
+Related documents:
+
+- `docs/raw-data-audit.md`
+- `docs/source-mutation-spec.md`
+- `docs/replay-runbook.md`
+- `docs/freeze-record.md`
+
 ## How to seed
 
 Postgres must already contain `raw_olist`. Then:
@@ -20,13 +33,14 @@ Postgres must already contain `raw_olist`. Then:
 python scripts/load_ops_olist.py
 ```
 
-The script drops `ops_olist` with `CASCADE`, recreates it, runs the mapping
-SQL in one transaction, and checks expected row counts.
+The script drops `ops_olist` with `CASCADE`, recreates it, rebuilds empty
+`simulator_control` tables, runs the mapping SQL in one transaction, and
+checks expected row counts.
 
 Full mapping checks:
 
 ```powershell
-Get-Content -Raw .\sql\007_reconcile_ops_baseline.sql | docker compose exec -T database psql -U postgres -d olist -v ON_ERROR_STOP=1 -v baseline_loaded_at="'2018-10-18 00:00:00+00'"
+Get-Content -Raw .\sql\007_reconcile_ops_baseline.sql | docker compose exec -T database psql -U postgres -d olist -v ON_ERROR_STOP=1 -v baseline_loaded_at="'2018-10-17 23:59:59+00'"
 ```
 
 ## Baseline timestamp
@@ -34,7 +48,7 @@ Get-Content -Raw .\sql\007_reconcile_ops_baseline.sql | docker compose exec -T d
 Every imported row uses one technical load time:
 
 ```text
-baseline_loaded_at = 2018-10-18 00:00:00+00
+baseline_loaded_at = 2018-10-17 23:59:59+00
 ```
 
 For imported rows:
@@ -46,28 +60,28 @@ These fields record when the row entered the mutable source, not when Olist
 originally created it. Business timestamps (purchase, approval, delivery,
 shipping limit) keep their raw values.
 
-The day after the last raw purchase (`2018-10-17`) is intentional: the
-operational source starts immediately after the extract, without inventing
-historical `updated_at` values.
+The last raw purchase date is `2018-10-17`. Baseline technical time is the
+end of that day. Simulation begins the next calendar day, `2018-10-18`.
+The baseline does not invent historical `updated_at` values.
 
 ## Expected counts
 
-| Table | Rows | Mapping |
-|---|---:|---|
-| `customers` | 96,096 | One row per `customer_unique_id` |
-| `orders` | 99,441 | One-for-one from raw orders |
-| `order_items` | 112,650 | One-for-one from raw items |
-| `products` | 32,951 | One-for-one from raw products |
-| `sellers` | 3,095 | One-for-one from raw sellers |
+| Table         |    Rows | Mapping                          |
+| ------------- | ------: | -------------------------------- |
+| `customers`   |  96,096 | One row per `customer_unique_id` |
+| `orders`      |  99,441 | One-for-one from raw orders      |
+| `order_items` | 112,650 | One-for-one from raw items       |
+| `products`    |  32,951 | One-for-one from raw products    |
+| `sellers`     |   3,095 | One-for-one from raw sellers     |
 
 ## Shared operational columns
 
 Customers, orders, order items, products, and sellers all have:
 
-| Column | Baseline value |
-|---|---|
-| `is_deleted` | `false` |
-| `deleted_at` | `NULL` |
+| Column       | Baseline value       |
+| ------------ | -------------------- |
+| `is_deleted` | `false`              |
+| `deleted_at` | `NULL`               |
 | `created_at` | `baseline_loaded_at` |
 | `updated_at` | `baseline_loaded_at` |
 

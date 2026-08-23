@@ -1,7 +1,11 @@
 # Olist Raw Data Audit
 
-Status: Phase 1 complete  
+Status: Phase 1 complete (historical audit)  
 Audit date: 2026-08-20
+
+This document is the raw-CSV evidence record. It is not the current
+operational contract. Day 0 mapping is `docs/ops_baseline.md`. Frozen source
+behavior is `docs/source-mutation-spec.md` and `docs/anomaly-capability-spec.md`.
 
 ## Purpose
 
@@ -27,10 +31,9 @@ constraints, and simulated mutations belong in a separate operational schema.
 | `order_payments` | 103,886 | Deferred |
 | `order_reviews` | 99,224 | Deferred |
 
-The first simulator version will mutate customers, products, sellers, orders,
-and order items. Geolocation and category translation may be used as reference
-inputs. Payments and reviews remain available in raw storage but are outside
-the first simulator scope.
+v1 mutates customers, a small planned set of products, and orders. Sellers
+stay static. Geolocation and category translation remain raw reference
+inputs. Payments and reviews remain in raw storage and are outside v1.
 
 ## Grain and Candidate Keys
 
@@ -467,8 +470,9 @@ The simulator should:
    machine and setting milestone timestamps.
 4. Stop terminal orders from progressing.
 5. Represent item quantity as repeated rows with sequential item IDs.
-6. Use observed, skewed distributions for basket size, seller activity, product
-   choice, price, freight, and lifecycle duration.
+6. Copy historical basket templates rather than inventing a demand model.
+   Daily order counts vary in a bounded deterministic range without
+   seasonality.
 7. Keep multi-seller baskets rare and preserve marketplace concentration.
 8. Keep transaction price immutable after purchase, even when an offer price
    later changes.
@@ -479,17 +483,20 @@ The simulator should:
 11. Use a fixed random seed and stored simulation state so runs are reproducible
     and resumable.
 
-## Phase 2 Decisions Still Open
+## Later Decisions
 
-The audit intentionally leaves these design choices for the next phase:
+These audit-open items were resolved in the frozen v1 source. See
+`docs/ops_baseline.md` and `docs/source-mutation-spec.md`.
 
-- How persistent customers and order-scoped addresses are represented.
-- Whether to introduce a seller-product offer table for mutable current prices.
-- Which baseline timestamp contradictions are corrected, quarantined, or kept.
-- How seller city values are standardized without treating ZIP prefix as a
-  unique locality key.
-- Whether the first 90-day calendar explicitly models Black Friday and holiday
-  seasonality.
-- Which source attributes receive `created_at`, `updated_at`, and effective-date
-  semantics.
+- Persistent customers are one row per raw `customer_unique_id`. Order-scoped
+  addresses stay on `orders.shipping_*`.
+- No seller-product offer table. Item price stays the immutable purchase-time
+  amount.
+- Baseline timestamp contradictions, noncanonical cities, and other raw
+  imperfections are kept.
+- Seller cities are not standardized. ZIP prefix is not treated as a unique
+  locality key.
+- The 90-day calendar does not model Black Friday or holiday seasonality.
+- `created_at` / `updated_at` are source technical time. Customer
+  `address_effective_at` is business-effective time.
 

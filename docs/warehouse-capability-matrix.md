@@ -1,7 +1,9 @@
 # Warehouse Capability Matrix
 
-Status: Public project contract  
-Created: 2026-08-20
+Status: Frozen public contract  
+Created: 2026-08-20  
+Updated: 2026-08-23  
+Generator: `1.0.0`
 
 ## Purpose
 
@@ -12,6 +14,14 @@ records, dates, counts, identifiers, or anomaly-generation mechanisms.
 The project is an exercise in discovering and handling imperfect source data.
 Warehouse development must not be tailored to the generator's private answer
 key.
+
+Related documents:
+
+- `docs/source-mutation-spec.md`
+- `docs/anomaly-capability-spec.md`
+- `docs/ops_baseline.md`
+- `docs/replay-runbook.md`
+- `docs/freeze-record.md`
 
 ## Scope Principle
 
@@ -27,7 +37,8 @@ warehouse capability.
 | Capability                       | Origin layer               | Warehouse decision exercised                                 |
 | -------------------------------- | -------------------------- | ------------------------------------------------------------ |
 | Customer attribute changes       | Source                     | Type 1 versus Type 2 treatment and history preservation      |
-| Product or seller corrections    | Source                     | Correction semantics and dimensional history                 |
+| Product category corrections     | Source                     | Correction semantics and historical category assignment      |
+| Source change without watermark  | Source                     | Reconciliation beyond incremental `updated_at`               |
 | Order lifecycle updates          | Source                     | Fact updates, accumulating snapshots, and terminal states    |
 | Backdated changes                | Source                     | Effective time versus processing and load time               |
 | Multiple changes on the same day | Source and CDC             | Change ordering and prevention of lost intermediate versions |
@@ -36,8 +47,10 @@ warehouse capability.
 | Duplicate customer identity      | Source                     | Business-key selection, matching, and deduplication policy   |
 | Duplicate change event           | Ingestion                  | Idempotency and replay protection                            |
 | Out-of-order change event        | Ingestion                  | Sequence handling and stale-update protection                |
-| Late historical record           | Ingestion                  | Incremental watermarks, lookback windows, and backfills      |
+| Backfilled historical fact       | Source                     | Historical partitions, aggregates, and incremental backfills |
+| Ingestion-delayed fact           | Ingestion                  | Delivery completeness, replay, and lookback policy           |
 | Existing source-quality issue    | Source baseline            | Staging tests, quarantine, acceptance, or correction policy  |
+| Additive schema change           | Source                     | Ingestion schema evolution and historical-null policy        |
 
 The matrix describes capability classes, not the exact cases that will occur in
 a generated dataset.
@@ -48,9 +61,11 @@ a generated dataset.
 
 - Maintains current operational state.
 - Creates new customers, orders, and order items.
-- Applies selected normal entity changes.
-- Advances orders through a minimal lifecycle.
+- Applies selected normal customer changes and planned product-category
+  sequences.
+- Advances generated orders through a minimal lifecycle.
 - Produces a small number of controlled source-level imperfections.
+- Sellers remain static in v1.
 - Does not implement warehouse history, inferred members, or dimensional
   transformations.
 
@@ -62,6 +77,10 @@ a generated dataset.
 - Supplies metadata required for idempotency and event ordering.
 
 ### Warehouse
+
+The warehouse consumes `ops_olist` by replaying committed days. It extracts
+through the printed cutoff after each day, then transforms. It does not start
+from the finished 90-day database. See `docs/replay-runbook.md`.
 
 - Standardizes and validates landed records.
 - Selects business keys and resolves identities.
@@ -90,7 +109,8 @@ than by breaking source referential integrity.
 
 Warehouse developers may use:
 
-- The source schema and column definitions
+- The source schema and column definitions as observed, including later
+  additive drift. Day 0 is not the final column list.
 - Normal business semantics
 - The expected order lifecycle
 - Published ingestion metadata and contracts
@@ -99,7 +119,6 @@ Warehouse developers may use:
 During warehouse development they must not inspect:
 
 ```text
-source_simulator/anomalies/
 source_simulator/private/
 validation/answer_key/
 ```
@@ -117,13 +136,8 @@ other fields that reveal the private classification.
 
 ## Freeze and Evaluation Protocol
 
-Before warehouse development begins:
-
-1. Freeze the simulator version and configuration.
-2. Generate the source dataset once.
-3. Generate the private answer key.
-4. Record a checksum of the answer key without exposing its contents.
-5. Treat the generator's private directories as sealed.
+Freeze is complete. The public record is `docs/freeze-record.md`. The
+database is at Day 0. Private generator directories remain sealed.
 
 Before opening the answer key, complete and record:
 
