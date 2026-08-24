@@ -1,0 +1,3 @@
+dlt[bigquery,gs]
+sqlalchemy
+psycopg2-binary
