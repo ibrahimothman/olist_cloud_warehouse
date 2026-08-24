@@ -73,6 +73,24 @@ resource "google_bigquery_dataset" "marts" {
   ]
 }
 
+
+resource "google_bigquery_dataset" "dbt_dev" {
+  project    = var.project_id
+  dataset_id = "dbt_dev"
+  location   = var.location
+
+  delete_contents_on_destroy = true
+
+  labels = {
+    project = "olist"
+    layer   = "dbt_dev"
+  }
+
+  depends_on = [
+    google_project_service.bigquery
+  ]
+}
+
 # bigquery storage API
 resource "google_project_service" "bigquery_storage" {
   project = var.project_id
