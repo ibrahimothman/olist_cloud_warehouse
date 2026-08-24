@@ -87,3 +87,8 @@ __pycache__/
 # Sealed generated answer key
 validation/answer_key/*.jsonl
 validation/answer_key/*.sha256
+
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
