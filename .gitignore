@@ -92,3 +92,5 @@ validation/answer_key/*.sha256
 *.tfstate
 *.tfstate.*
 terraform.tfvars
+
+.venv-dbt/
