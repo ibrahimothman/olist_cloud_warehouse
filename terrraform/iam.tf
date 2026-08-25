@@ -84,6 +84,14 @@ resource "google_bigquery_dataset_iam_member" "transform_dbt_dev" {
   member = google_service_account.transform.member
 }
 
+resource "google_bigquery_dataset_iam_member" "transform_dbt_dev_snapshots" {
+  project    = var.project_id
+  dataset_id = google_bigquery_dataset.dbt_dev_snapshots.dataset_id
+
+  role   = "roles/bigquery.dataEditor"
+  member = google_service_account.transform.member
+}
+
 
 # Token creator permissions
 resource "google_service_account_iam_member" "user_impersonates_ingest" {

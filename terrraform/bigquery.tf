@@ -91,6 +91,23 @@ resource "google_bigquery_dataset" "dbt_dev" {
   ]
 }
 
+resource "google_bigquery_dataset" "dbt_dev_snapshots" {
+  project    = var.project_id
+  dataset_id = "dbt_dev_snapshots"
+  location   = var.location
+
+  delete_contents_on_destroy = true
+
+  labels = {
+    project = "olist"
+    layer   = "dbt_dev_snapshots"
+  }
+
+  depends_on = [
+    google_project_service.bigquery
+  ]
+}
+
 # bigquery storage API
 resource "google_project_service" "bigquery_storage" {
   project = var.project_id
