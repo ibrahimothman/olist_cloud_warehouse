@@ -1,0 +1,36 @@
+version: 2
+
+sources:
+  - name: landing
+    database: olist-506411
+    schema: landing
+    tables:
+      - name: customers
+        description: Raw customer records including sourece change and deletion metadata
+
+      - name: orders
+        description: Raw order lifecycle records
+
+      - name: order_items
+        description: Raw order item records
+
+      - name: products
+        description: Raw product records
+
+      - name: sellers
+        description: Raw seller records
+
+      - name: _dlt_loads
+        description: >
+          Technical dlt load history used to determine
+          when the ingestion pipeline last completed a load
+
+        config:
+          freshness:
+            warn_after:
+              count: 24
+              period: hour
+            error_after:
+              count: 48
+              period: hour
+          loaded_at_field: inserted_at

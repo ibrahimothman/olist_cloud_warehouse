@@ -1,0 +1,330 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: >
+      One operational person per customer_id (raw customer_unique_id).
+      Address is the latest associated-order snapshot, not an order-scoped
+      raw customer row. Email is generated and is not a unique key.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_id
+        description: Persistent person key. Equals raw customer_unique_id.
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        description: Deterministic mailbox; not unique by source constraint.
+        data_type: string
+        data_tests:
+          - not_null
+      - name: zip_code_prefix
+        data_type: string
+        data_tests:
+          - not_null
+      - name: city
+        description: Latest profile city. Noncanonical strings are preserved.
+        data_type: string
+        data_tests:
+          - not_null
+      - name: state
+        data_type: string
+        data_tests:
+          - not_null
+      - name: address_effective_at
+        description: Purchase timestamp of the order that supplied this address.
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: is_deleted
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: deleted_at
+        data_type: timestamp
+      - name: created_at
+        description: Technical source load time, not the original Olist event time.
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: _ingestion_load_id
+        data_type: string
+        data_tests:
+          - not_null
+      - name: _ingestion_row_id
+        data_type: string
+        data_tests:
+          - not_null
+
+  - name: stg_orders
+    description: >
+      One row per order. customer_id is the persistent person, while
+      shipping_* is the raw address snapshot for that order. 775 orders
+      have no items; that is a known baseline gap, not a staging error.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_id
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Persistent person key; references stg_customers.
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: order_status
+        data_type: string
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - created
+                  - approved
+                  - invoiced
+                  - processing
+                  - shipped
+                  - delivered
+                  - canceled
+                  - unavailable
+      - name: shipping_zip_code_prefix
+        data_type: string
+        data_tests:
+          - not_null
+      - name: shipping_city
+        description: Order-time shipping city from the raw customer snapshot.
+        data_type: string
+        data_tests:
+          - not_null
+      - name: shipping_state
+        data_type: string
+        data_tests:
+          - not_null
+      - name: order_purchase_timestamp
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: order_approved_at
+        data_type: timestamp
+      - name: order_delivered_carrier_date
+        data_type: timestamp
+      - name: order_delivered_customer_date
+        data_type: timestamp
+      - name: order_estimated_delivery_date
+        data_type: timestamp
+      - name: is_deleted
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: deleted_at
+        data_type: timestamp
+      - name: created_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: _ingestion_load_id
+        data_type: string
+        data_tests:
+          - not_null
+      - name: _ingestion_row_id
+        data_type: string
+        data_tests:
+          - not_null
+
+  - name: stg_order_items
+    description: >
+      One purchased item occurrence. Grain is (order_id, order_item_id);
+      quantity is repeated rows, not a quantity column. Price and freight
+      are the purchase-time amounts. Four 2020 shipping-limit dates are
+      known source imperfections.
+    config:
+      contract:
+        enforced: true
+
+    columns:
+      - name: order_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: order_item_id
+        data_type: int64
+        data_tests:
+          - not_null
+      - name: product_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: seller_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sellers')
+                field: seller_id
+      - name: shipping_limit_date
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: price
+        description: Immutable purchase-time price. Not a product attribute.
+        data_type: numeric(38, 9)
+        data_tests:
+          - not_null
+      - name: freight_value
+        description: Purchase-time freight. Zero means free shipping.
+        data_type: numeric(38, 9)
+        data_tests:
+          - not_null
+      - name: is_deleted
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: deleted_at
+        data_type: timestamp
+      - name: created_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: _ingestion_load_id
+        data_type: string
+        data_tests:
+          - not_null
+      - name: _ingestion_row_id
+        data_type: string
+        data_tests:
+          - not_null
+
+  - name: stg_products
+    description: >
+      One-for-one product catalog. Category and measurements stay nullable,
+      including 610 missing categories and 4 zero weights. Length columns
+      are recast from landing numeric to int64.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: product_id
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: product_category_name
+        description: Portuguese category. Null is a known baseline gap.
+        data_type: string
+      - name: product_name_length
+        data_type: int64
+      - name: product_description_length
+        data_type: int64
+      - name: product_photos_qty
+        data_type: int64
+      - name: product_weight_g
+        description: Grams. Zero is a known baseline gap, not a load error.
+        data_type: int64
+      - name: product_length_cm
+        data_type: int64
+      - name: product_height_cm
+        data_type: int64
+      - name: product_width_cm
+        data_type: int64
+      - name: is_deleted
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: deleted_at
+        data_type: timestamp
+      - name: created_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: _ingestion_load_id
+        data_type: string
+        data_tests:
+          - not_null
+      - name: _ingestion_row_id
+        data_type: string
+        data_tests:
+          - not_null
+
+  - name: stg_sellers
+    description: >
+      One-for-one seller catalog. City strings are not standardized;
+      noncanonical values are preserved.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: seller_id
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: seller_zip_code_prefix
+        data_type: string
+        data_tests:
+          - not_null
+      - name: seller_city
+        description: Preserved source city, including noncanonical strings.
+        data_type: string
+        data_tests:
+          - not_null
+      - name: seller_state
+        data_type: string
+        data_tests:
+          - not_null
+      - name: is_deleted
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: deleted_at
+        data_type: timestamp
+      - name: created_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: _ingestion_load_id
+        data_type: string
+        data_tests:
+          - not_null
+      - name: _ingestion_row_id
+        data_type: string
+        data_tests:
+          - not_null
