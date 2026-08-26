@@ -94,3 +94,5 @@ validation/answer_key/*.sha256
 terraform.tfvars
 
 .venv-dbt/
+scripts/advance_till_capture_backdated_address.py
+source_simulator/comments.md
