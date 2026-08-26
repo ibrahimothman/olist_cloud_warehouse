@@ -1,0 +1,167 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: One row per customer system-time version.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - customer_id
+            - system_valid_from
+    columns:
+      - name: customer_key
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_type: string
+        data_tests:
+          - not_null
+      - name: email
+        data_type: string
+      - name: zip_code_prefix
+        data_type: string
+      - name: city
+        data_type: string
+      - name: state
+        data_type: string
+      - name: address_effective_at
+        data_type: timestamp
+      - name: source_created_at
+        data_type: timestamp
+      - name: source_updated_at
+        data_type: timestamp
+      - name: is_deleted
+        data_type: boolean
+      - name: deleted_at
+        data_type: timestamp
+      - name: system_valid_from
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: system_valid_to
+        data_type: timestamp
+      - name: is_current
+        data_type: boolean
+
+  - name: dim_product
+    description: One row per product system-time version.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - product_id
+            - system_valid_from
+    columns:
+      - name: product_key
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: product_id
+        data_type: string
+        data_tests:
+          - not_null
+      - name: product_category_name
+        data_type: string
+      - name: product_name_lenght
+        data_type: int64
+      - name: product_description_lenght
+        data_type: int64
+      - name: product_photos_qty
+        data_type: int64
+      - name: product_weight_g
+        data_type: int64
+      - name: product_length_cm
+        data_type: int64
+      - name: source_created_at
+        data_type: timestamp
+      - name: source_updated_at
+        data_type: timestamp
+      - name: is_deleted
+        data_type: boolean
+      - name: deleted_at
+        data_type: timestamp
+      - name: system_valid_from
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: system_valid_to
+        data_type: timestamp
+      - name: is_current
+        data_type: boolean
+
+  - name: dim_seller
+    description: One row per seller.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: seller_key
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: seller_id
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: seller_zip_code_prefix
+        data_type: string
+      - name: seller_city
+        data_type: string
+      - name: seller_state
+        data_type: string
+      - name: source_created_at
+        data_type: timestamp
+      - name: source_updated_at
+        data_type: timestamp
+      - name: is_deleted
+        data_type: boolean
+      - name: deleted_at
+        data_type: timestamp
+
+  - name: dim_dates
+    description: One row per calendar day from 2016-01-01 to 2019-12-31.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: date_key
+        data_type: int64
+        data_tests:
+          - unique
+          - not_null
+      - name: date_day
+        data_type: date
+        data_tests:
+          - unique
+          - not_null
+      - name: year
+        data_type: int64
+      - name: quarter_number
+        data_type: int64
+      - name: month_number
+        data_type: int64
+      - name: month_name
+        data_type: string
+      - name: day_of_month
+        data_type: int64
+      - name: day_of_week
+        description: ISO weekday. Monday = 1, Sunday = 7.
+        data_type: int64
+      - name: day_name
+        data_type: string
+      - name: day_of_year
+        data_type: int64
+      - name: week_of_year
+        data_type: int64
+      - name: is_weekend
+        data_type: boolean
