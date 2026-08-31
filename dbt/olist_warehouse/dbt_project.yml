@@ -33,5 +33,4 @@ models:
       +materialized: view
 
     marts:
-      dimensions:
-        +materialized: table
+      +materialized: table
