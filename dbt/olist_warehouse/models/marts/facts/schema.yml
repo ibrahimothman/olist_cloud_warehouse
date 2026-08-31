@@ -1,0 +1,168 @@
+version: 2
+
+models:
+  - name: fct_order_items
+    description: One purchased item occurrence. Grain is (order_id, order_item_id).
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - order_id
+            - order_item_id
+    columns:
+      - name: order_item_id
+        data_type: int64
+        data_tests:
+          - not_null
+      - name: order_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: customer_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+      - name: product_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: seller_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_id
+      - name: purchase_date_key
+        data_type: int64
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: product_key
+        data_type: string
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: seller_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_key
+      - name: order_purchase_timestamp
+        data_type: timestamp
+      - name: shipping_limit_date
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: price
+        data_type: numeric(38, 9)
+        data_tests:
+          - not_null
+      - name: freight_value
+        data_type: numeric(38, 9)
+        data_tests:
+          - not_null
+
+  - name: fct_orders
+    description: One row per order.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_id
+        data_type: string
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+              config:
+                severity: warn
+      - name: order_status
+        data_type: string
+        data_tests:
+          - not_null
+      - name: order_purchase_timestamp
+        data_type: timestamp
+        data_tests:
+          - not_null
+      - name: order_approved_at
+        data_type: timestamp
+      - name: order_delivered_carrier_date
+        data_type: timestamp
+      - name: order_delivered_customer_date
+        data_type: timestamp
+      - name: order_estimated_delivery_date
+        data_type: timestamp
+      - name: purchase_date_key
+        data_type: int64
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: approved_date_key
+        data_type: int64
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: delivered_carrier_date_key
+        data_type: int64
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: delivered_customer_date_key
+        data_type: int64
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: estimated_delivery_date_key
+        data_type: int64
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
