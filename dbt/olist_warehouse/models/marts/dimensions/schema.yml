@@ -6,11 +6,6 @@ models:
     config:
       contract:
         enforced: true
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          combination_of_columns:
-            - customer_id
-            - system_valid_from
     columns:
       - name: customer_key
         data_type: string
@@ -21,6 +16,7 @@ models:
         data_type: string
         data_tests:
           - not_null
+          - unique
       - name: email
         data_type: string
       - name: zip_code_prefix
@@ -29,24 +25,10 @@ models:
         data_type: string
       - name: state
         data_type: string
-      - name: address_effective_at
-        data_type: timestamp
-      - name: source_created_at
-        data_type: timestamp
-      - name: source_updated_at
-        data_type: timestamp
-      - name: is_deleted
+      - name: is_inferred
         data_type: boolean
-      - name: deleted_at
-        data_type: timestamp
-      - name: system_valid_from
-        data_type: timestamp
         data_tests:
           - not_null
-      - name: system_valid_to
-        data_type: timestamp
-      - name: is_current
-        data_type: boolean
 
   - name: dim_product
     description: One row per product system-time version.
@@ -70,9 +52,9 @@ models:
           - not_null
       - name: product_category_name
         data_type: string
-      - name: product_name_lenght
+      - name: product_name_length
         data_type: int64
-      - name: product_description_lenght
+      - name: product_description_length
         data_type: int64
       - name: product_photos_qty
         data_type: int64
@@ -165,3 +147,28 @@ models:
         data_type: int64
       - name: is_weekend
         data_type: boolean
+
+  - name: dim_customer_address_history
+    description: One row per customer address system-time version.
+    columns:
+      - name: customer_address_key
+        data_type: string
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id
+      - name: customer_key
+        data_type: string
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
