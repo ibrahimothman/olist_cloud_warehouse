@@ -86,6 +86,8 @@ models:
               arguments:
                 to: ref('stg_customers')
                 field: customer_id
+              config:
+                severity: warn
       - name: order_status
         data_type: string
         data_tests:
@@ -159,6 +161,11 @@ models:
       contract:
         enforced: true
 
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - order_id
+            - order_item_id
     columns:
       - name: order_id
         data_type: string

@@ -1,0 +1,1 @@
+select * from {{ ref('dim_customer') }} where is_inferred = true

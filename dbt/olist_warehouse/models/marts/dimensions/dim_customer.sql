@@ -1,27 +1,29 @@
+with base as (
+    select distinct customer_id 
+    from {{ ref('stg_orders') }}
+    where customer_id is not null
+),
+
+customers as (
+    select
+        *
+    from {{ ref('stg_customers') }}
+)
+
 select
     {{ dbt_utils.generate_surrogate_key([
-        'customer_id',
-        'dbt_valid_from'
+        'b.customer_id',
     ]) }} as customer_key,
 
-    customer_id,
+    b.customer_id,
 
-    email,
-    zip_code_prefix,
-    city,
-    state,
+    c.email,
+    c.zip_code_prefix,
+    c.city,
+    c.state,
 
-    address_effective_at,
+    c.customer_id is null as is_inferred
 
-    created_at as source_created_at,
-    updated_at as source_updated_at,
-
-    is_deleted,
-    deleted_at,
-
-    dbt_valid_from as system_valid_from,
-    dbt_valid_to as system_valid_to,
-
-    dbt_valid_to is null as is_current
-
-from {{ ref('snap_customers') }}
+from base b 
+left join customers c 
+    on b.customer_id = c.customer_id
