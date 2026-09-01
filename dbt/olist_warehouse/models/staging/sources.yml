@@ -7,18 +7,38 @@ sources:
     tables:
       - name: customers
         description: Raw customer records including sourece change and deletion metadata
+        config:
+          meta:
+            dagster:
+              asset_key: dlt_sql_database_customers
 
       - name: orders
         description: Raw order lifecycle records
+        config:
+          meta:
+            dagster:
+              asset_key: dlt_sql_database_orders
 
       - name: order_items
         description: Raw order item records
+        config:
+          meta:
+            dagster:
+              asset_key: dlt_sql_database_order_items
 
       - name: products
         description: Raw product records
+        config:
+          meta:
+            dagster:
+              asset_key: dlt_sql_database_products
 
       - name: sellers
         description: Raw seller records
+        config:
+          meta:
+            dagster:
+              asset_key: dlt_sql_database_sellers
 
       - name: _dlt_loads
         description: >
