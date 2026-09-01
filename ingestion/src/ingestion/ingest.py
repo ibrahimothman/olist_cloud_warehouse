@@ -13,7 +13,7 @@ TABLE_KEYS = {
 }
 
 
-def main():
+def build_source():
     source = sql_database(
         schema="ops_olist",
         table_names=list(TABLE_KEYS.keys()),
@@ -32,29 +32,17 @@ def main():
             ),
         )
 
-    pipeline = dlt.pipeline(
-        pipeline_name="olist_ingestion",
-        destination="bigquery",
-        staging="filesystem",
-        dataset_name="landing",
-    )
+    return source
 
-    info = pipeline.run(
-        source,
-        schema_contract={
-            "tables": "freeze",
-            "columns": "evolve",
-            "data_type": "freeze",
-        },
-    )
+olist_pipeline = dlt.pipeline(
+    pipeline_name="olist_ingestion",
+    destination="bigquery",
+    staging="filesystem",
+    dataset_name="landing",
+)
 
-    print(info)
-
-    for package in info.load_packages:
-        if package.schema_update:
-            print("WARNING: schema drift detected")
-            print(package.schema_update)
-
+def run_pipeline():
+    return olist_pipeline.run(build_source())
 
 if __name__ == "__main__":
-    main()
+    run_pipeline()
