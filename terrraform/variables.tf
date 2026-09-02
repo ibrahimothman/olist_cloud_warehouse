@@ -17,7 +17,7 @@ variable "billing_account_id" {
 variable "bigquery_query_mib_per_day" {
   description = "Maximum BigQuery on-demand query processing per day in MiB"
   type        = number
-  default     = 10240
+  default     = 20480
 }
 
 variable "impersonator_email" {
