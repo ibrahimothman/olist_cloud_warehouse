@@ -54,3 +54,10 @@ sources:
               count: 48
               period: hour
           loaded_at_field: inserted_at
+
+      - name: ingestion_runs
+        description: Technical ingestion run history used to determine when the ingestion pipeline last completed a load
+        config:
+          meta:
+            dagster:
+              asset_key: ingestion_runs
