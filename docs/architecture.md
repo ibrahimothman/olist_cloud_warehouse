@@ -326,6 +326,12 @@ Classification comes from source contracts and elapsed time, not from guessing a
 
 Dagster assets declare **what should exist**, not what to do. Dependencies are inferred from the graph, so lineage is the definition rather than a diagram maintained alongside it.
 
+### Asset lineage
+
+The implemented Dagster asset graph connects ingestion, dbt transformations, tests, and downstream analytical assets:
+
+![Olist warehouse asset lineage](../olist_asset_lineage.svg)
+
 dlt resources and dbt models both become assets. Initially the graph was disconnected — the two tools generated different asset keys for the same physical table. Mapping dbt source keys onto dlt-produced keys joined them:
 
 ```text

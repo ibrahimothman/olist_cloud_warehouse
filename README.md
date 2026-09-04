@@ -147,7 +147,15 @@ python scripts/run_simulator.py
 dagster job execute -j normal_pipeline_job
 ```
 
-Repeat 3 and 4 to replay the calendar. Full detail in `[docs/replay-runbook.md](docs/replay-runbook.md)`.
+Or the fail-fast loop (simulator outside Dagster; stops on first failure):
+
+```bash
+python scripts/replay.py
+python scripts/replay.py --max-days 20
+python scripts/replay.py --start 2018-11-26 --pipeline-only
+```
+
+Full detail in `[docs/replay-runbook.md](docs/replay-runbook.md)`.
 
 ---
 
@@ -155,15 +163,14 @@ Repeat 3 and 4 to replay the calendar. Full detail in `[docs/replay-runbook.md](
 
 The replay is deliberately incremental — the warehouse ingests one committed day at a time, because loading the finished 90-day database would collapse every intermediate state and make temporal history unobservable.
 
-|                                                     |                               |
-| --------------------------------------------------- | ----------------------------- |
-| Infrastructure, ingestion, modelling, orchestration | Complete                      |
-| Simulated calendar replayed                         | In progress                   |
-| Source fingerprint verification                     | On replay completion          |
-| Partitioning / clustering cost benchmark            | Open                          |
-| Answer key reveal and evaluation                    | Sealed until replay completes |
+|                                                     |          |
+| --------------------------------------------------- | -------- |
+| Infrastructure, ingestion, modelling, orchestration | Complete |
+| Simulated calendar replayed                         | Complete |
+| Source fingerprint verification                     | Matched  |
+| Answer key reveal and evaluation                    | Complete |
 
-Evaluation results will be published here once the answer key is opened.
+**[Evaluation results are available here](docs/evaluation.md)** ·
 
 ---
 

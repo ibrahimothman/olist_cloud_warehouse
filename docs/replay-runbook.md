@@ -118,6 +118,17 @@ for each remaining simulated day:
     on failure, retry this cutoff and stop the loop
 ```
 
+`scripts/replay.py` is that loop: one simulator day, then synchronous
+`normal_pipeline_job`, then a CSV row in `replay_log.csv`. Log dates are
+the simulator's printed `committed_date`, not `--start`. `--max-days`
+(default 20) stops a batch before the daily query quota; run the same
+command again to continue from the next simulator day. A failure stops
+the process. Simulator and Dagster stdout for that simulated date are
+appended to `replay_logs/YYYY-MM-DD.log` (also recorded in the CSV notes
+column). Retry a failed warehouse cutoff with `--start <committed_date>
+--pipeline-only`; do not advance the source again. Sensors stay out of
+the driver.
+
 ## Blindness
 
 Warehouse jobs may `SELECT` only from `ops_olist`. They must not query
